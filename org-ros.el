@@ -15,7 +15,7 @@
 ;;
 ;;  By default it tries to use system "scrot" software (you need to install it
 ;; on your system), and if it fails "screencapture" is used (for MacOS users
-;; it is installed by default). You can change this defaults and its switches
+;; it is installed by default).  You can change this defaults and its switches
 ;; by editing org-ros-* variables.
 ;;
 ;;  Track updates, contact the author, see contributors and a demo on Github.
@@ -24,7 +24,7 @@
 (require 'org)
 
 (defgroup org-ros nil
-  "Screenshot tool for org-mode."
+  "Screenshot tool for `org-mode'."
   :group 'tools
   :prefix "org-ros-*")
 
