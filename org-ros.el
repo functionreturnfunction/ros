@@ -52,8 +52,9 @@
   "Subdirectory to store screenshots."
   :type 'string)
 
-(defconst org-ros-dir (file-name-directory (or load-file-name buffer-file-name)))
-
+(defconst org-ros-install-directory
+  (file-name-directory (or load-file-name buffer-file-name))
+  "Base directory in which `org-ros' is installed.")
 
 ;;;###autoload
 (defun org-ros ()
@@ -81,7 +82,7 @@
                 ((executable-find org-ros-secondary-screencapture)
                  (call-process org-ros-secondary-screencapture nil nil nil org-ros-secondary-screencapture-switch filepath))
                 ((executable-find org-ros-windows-screencapture)
-                 (start-process "powershell" "*PowerShell*" "powershell.exe" "-File" (expand-file-name "./printsc.ps1" org-ros-dir) filepath)))
+                 (start-process "powershell" "*PowerShell*" "powershell.exe" "-File" (expand-file-name "./printsc.ps1" org-ros-install-directory) filepath)))
 
           (insert "[[" filepath "]" "[" display-name "]]")
           (org-display-inline-images t t))
