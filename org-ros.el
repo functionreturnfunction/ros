@@ -81,6 +81,14 @@ see `org-ros-default-file-name' for necessary signature"
   :type 'function
   :safe #'functionp)
 
+;;;###autoload (put 'org-ros-image-display-name-function 'safe-local-variable 'functionp)
+(defcustom org-ros-image-display-name-function #'org-ros-default-display-name
+  "Function to call to label newly-generated screenshot files.
+
+see `org-ros-default-display-name' for necessary signature"
+  :type 'function
+  :safe #'functionp)
+
 ;;;###autoload (put 'org-ros-image-file-extension 'safe-local-variable 'stringp)
 (defcustom org-ros-image-file-extension "png"
   "Extension to use for generated image files.
@@ -108,12 +116,20 @@ being generated:
           "_"
           (format-time-string "%Y%m%d_%H%M%S")))
 
+(defun org-ros-default-display-name (filename full-filename)
+  "Generate a string to use as the label for a new screenshot, default FILENAME."
+  (read-string
+   (format "Name the screenshot (default: \"%s\"): " filename)
+   nil nil full-filename))
+
 ;;;###autoload
 (defun org-ros ()
   "Screenshots an image to an org-file."
   (interactive)
   (when (not (functionp org-ros-image-file-name-function))
       (error "`org-ros-image-file-name-function' is not a valid function"))
+  (when (not (functionp org-ros-image-display-name-function))
+      (error "`org-ros-image-display-name-function' is not a valid function"))
   (when (not (functionp org-ros-image-link-format-function))
       (error "`org-ros-image-link-format-function' is not a valid function"))
 
@@ -124,9 +140,7 @@ being generated:
             (make-directory org-ros-subdirectory t))
         (let* ((base-filename (funcall org-ros-image-file-name-function))
                (full-filename (concat base-filename "." org-ros-image-file-extension))
-               (display-name (read-string
-                              (format "Name the screenshot (default: \"%s\"): " base-filename)
-                              nil nil full-filename))
+               (display-name (funcall org-ros-image-display-name-function base-filename full-filename))
                (filepath (expand-file-name
                           (file-name-concat (or org-ros-directory (file-name-directory buffer-file-name))
                                            org-ros-subdirectory
