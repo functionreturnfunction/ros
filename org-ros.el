@@ -48,12 +48,14 @@
   "Windows screencapture software."
   :type 'string)
 
+;;;###autoload (put 'org-ros-directory 'safe-local-variable 'stringp)
 (defcustom org-ros-directory nil
   "Directory to store screenshots.
 When nil (the default), `org-ros' will create screenshots within the same
 directory as the current org file (plus the value of `org-ros-subdirectory' if
 set)."
-  :type 'string)
+  :type 'string
+  :safe #'stringp)
 
 (defcustom org-ros-subdirectory ""
   "Subdirectory to store screenshots."
@@ -63,10 +65,34 @@ set)."
   (file-name-directory (or load-file-name buffer-file-name))
   "Base directory in which `org-ros' is installed.")
 
+;;;###autoload (put 'org-ros-image-link-format-function 'safe-local-variable 'functionp)
+(defcustom org-ros-image-link-format-function #'org-ros-default-image-link-format
+  "Function to call to format and insert image links.
+
+see `org-ros-default-image-link-format' for necessary signature"
+  :type 'function
+  :safe #'functionp)
+
+(defun org-ros-default-image-link-format (filepath display-name)
+  "Format an `org-mode' image link to FILEPATH behind DISPLAY-NAME.
+Images in org should not have a description part per documentation at:
+https://orgmode.org/manual/Images.html
+
+Overriding this with something like the following should result in usable images
+being generated:
+
+\(setq org-ros-default-image-link-format
+      (lambda (filepath display-name)
+        (concat \"[[\" filepath \"]]\")))"
+  (concat "[[" filepath "]" "[" display-name "]]"))
+
 ;;;###autoload
 (defun org-ros ()
   "Screenshots an image to an org-file."
   (interactive)
+  (when (not (functionp org-ros-image-link-format-function))
+      (error "`org-ros-image-link-format-function' is not a valid function"))
+
   (if buffer-file-name
       (progn
         (message "Waiting for region selection with mouse...")
@@ -92,7 +118,7 @@ set)."
                 ((executable-find org-ros-windows-screencapture)
                  (start-process "powershell" "*PowerShell*" "powershell.exe" "-File" (expand-file-name "./printsc.ps1" org-ros-install-directory) filepath)))
 
-          (insert "[[" filepath "]" "[" display-name "]]")
+          (insert (funcall org-ros-image-link-format-function filepath display-name))
           (org-display-inline-images t t))
         (message "File created and linked..."))
     (message "You're in a not saved buffer! Save it first!")))
