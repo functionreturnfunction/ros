@@ -86,6 +86,14 @@ being generated:
         (concat \"[[\" filepath \"]]\")))"
   (concat "[[" filepath "]" "[" display-name "]]"))
 
+;;;###autoload (put 'org-ros-image-file-extension 'safe-local-variable 'stringp)
+(defcustom org-ros-image-file-extension "png"
+  "Extension to use for generated image files.
+This should only be the file extension, the separator (period) will be applied
+automatically."
+  :type 'string
+  :safe #'stringp)
+
 ;;;###autoload
 (defun org-ros ()
   "Screenshots an image to an org-file."
@@ -102,7 +110,7 @@ being generated:
                                   (file-name-nondirectory buffer-file-name)
                                   "_"
                                   (format-time-string "%Y%m%d_%H%M%S")
-                                  ".png"))
+                                  "." org-ros-image-file-extension))
                (display-name (read-string
                               (format "Name the screenshot (default: \"%s\"): " default-filename)
                               nil nil default-filename))
