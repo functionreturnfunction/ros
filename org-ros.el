@@ -120,18 +120,19 @@ being generated:
   "Generate a string to use as the label for a new screenshot, default FILENAME."
   (read-string
    (format "Name the screenshot (default: \"%s\"): " filename)
+   ;; using full-filename here preserves original behavior where the file's name
+   ;; and extension are used as the display
    nil nil full-filename))
 
 ;;;###autoload
 (defun org-ros ()
   "Screenshots an image to an org-file."
   (interactive)
-  (when (not (functionp org-ros-image-file-name-function))
-      (error "`org-ros-image-file-name-function' is not a valid function"))
-  (when (not (functionp org-ros-image-display-name-function))
-      (error "`org-ros-image-display-name-function' is not a valid function"))
-  (when (not (functionp org-ros-image-link-format-function))
-      (error "`org-ros-image-link-format-function' is not a valid function"))
+  (dolist (function-name '(org-ros-image-file-name-function
+                           org-ros-image-display-name-function
+                           org-ros-image-link-format-function))
+    (when (not (functionp function-name))
+      (error "`%s' is not a valid function" function-name)))
 
   (if buffer-file-name
       (progn
