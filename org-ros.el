@@ -73,6 +73,14 @@ see `org-ros-default-image-link-format' for necessary signature"
   :type 'function
   :safe #'functionp)
 
+;;;###autoload (put 'org-ros-image-file-extension 'safe-local-variable 'stringp)
+(defcustom org-ros-image-file-extension "png"
+  "Extension to use for generated image files.
+This should only be the file extension, the separator (period) will be applied
+automatically."
+  :type 'string
+  :safe #'stringp)
+
 (defun org-ros-default-image-link-format (filepath display-name)
   "Format an `org-mode' image link to FILEPATH behind DISPLAY-NAME.
 Images in org should not have a description part per documentation at:
@@ -85,14 +93,6 @@ being generated:
       (lambda (filepath display-name)
         (concat \"[[\" filepath \"]]\")))"
   (concat "[[" filepath "]" "[" display-name "]]"))
-
-;;;###autoload (put 'org-ros-image-file-extension 'safe-local-variable 'stringp)
-(defcustom org-ros-image-file-extension "png"
-  "Extension to use for generated image files.
-This should only be the file extension, the separator (period) will be applied
-automatically."
-  :type 'string
-  :safe #'stringp)
 
 ;;;###autoload
 (defun org-ros ()
