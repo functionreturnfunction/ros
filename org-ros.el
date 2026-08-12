@@ -48,6 +48,13 @@
   "Windows screencapture software."
   :type 'string)
 
+(defcustom org-ros-directory nil
+  "Directory to store screenshots.
+When nil (the default), `org-ros' will create screenshots within the same
+directory as the current org file (plus the value of `org-ros-subdirectory' if
+set)."
+  :type 'string)
+
 (defcustom org-ros-subdirectory ""
   "Subdirectory to store screenshots."
   :type 'string)
@@ -73,9 +80,10 @@
                (display-name (read-string
                               (format "Name the screenshot (default: \"%s\"): " default-filename)
                               nil nil default-filename))
-               (filepath (file-name-concat (file-name-directory buffer-file-name)
+               (filepath (expand-file-name
+                          (file-name-concat (or org-ros-directory (file-name-directory buffer-file-name))
                                            org-ros-subdirectory
-                                           default-filename)))
+                                           default-filename))))
 
           (cond ((executable-find org-ros-primary-screencapture)
                  (call-process org-ros-primary-screencapture nil nil nil org-ros-primary-screencapture-switch filepath))
