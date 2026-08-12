@@ -73,6 +73,14 @@ see `org-ros-default-image-link-format' for necessary signature"
   :type 'function
   :safe #'functionp)
 
+;;;###autoload (put 'org-ros-image-file-name-function 'safe-local-variable 'functionp)
+(defcustom org-ros-image-file-name-function #'org-ros-default-file-name
+  "Function to call to name newly-generated screenshot files.
+
+see `org-ros-default-file-name' for necessary signature"
+  :type 'function
+  :safe #'functionp)
+
 ;;;###autoload (put 'org-ros-image-file-extension 'safe-local-variable 'stringp)
 (defcustom org-ros-image-file-extension "png"
   "Extension to use for generated image files.
@@ -94,10 +102,18 @@ being generated:
         (concat \"[[\" filepath \"]]\")))"
   (concat "[[" filepath "]" "[" display-name "]]"))
 
+(defun org-ros-default-file-name ()
+  "Generate a string to use as the name for a new screenshot."
+  (concat (file-name-nondirectory buffer-file-name)
+          "_"
+          (format-time-string "%Y%m%d_%H%M%S")))
+
 ;;;###autoload
 (defun org-ros ()
   "Screenshots an image to an org-file."
   (interactive)
+  (when (not (functionp org-ros-image-file-name-function))
+      (error "`org-ros-image-file-name-function' is not a valid function"))
   (when (not (functionp org-ros-image-link-format-function))
       (error "`org-ros-image-link-format-function' is not a valid function"))
 
@@ -106,18 +122,15 @@ being generated:
         (message "Waiting for region selection with mouse...")
         (if org-ros-subdirectory
             (make-directory org-ros-subdirectory t))
-        (let* ((default-filename (concat
-                                  (file-name-nondirectory buffer-file-name)
-                                  "_"
-                                  (format-time-string "%Y%m%d_%H%M%S")
-                                  "." org-ros-image-file-extension))
+        (let* ((base-filename (funcall org-ros-image-file-name-function))
+               (full-filename (concat base-filename "." org-ros-image-file-extension))
                (display-name (read-string
-                              (format "Name the screenshot (default: \"%s\"): " default-filename)
-                              nil nil default-filename))
+                              (format "Name the screenshot (default: \"%s\"): " base-filename)
+                              nil nil full-filename))
                (filepath (expand-file-name
                           (file-name-concat (or org-ros-directory (file-name-directory buffer-file-name))
                                            org-ros-subdirectory
-                                           default-filename))))
+                                           full-filename))))
 
           (cond ((executable-find org-ros-primary-screencapture)
                  (call-process org-ros-primary-screencapture nil nil nil org-ros-primary-screencapture-switch filepath))
